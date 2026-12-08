@@ -94,7 +94,9 @@ class AddressBook(UserDict):
                 days_until_birthday = (birthday - today).days
 
                 if days_until_birthday <= 7:
-                    upcoming_birthdays.append(record.name.value)
+                    upcoming_birthdays.append(
+                             f"{record.name.value} : {birthday.strftime('%d.%m.%Y')}"
+                             )
 
         return upcoming_birthdays
 

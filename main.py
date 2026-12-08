@@ -3,6 +3,8 @@ def input_error(func):
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
+        except AttributeError:
+            return "Contact not found."
         except (ValueError, IndexError, KeyError) as e:
             return str(e)
     return wrapper
@@ -27,23 +29,17 @@ def add_contact(args, book):
     return "Contact added."
 
 @input_error
-def change_contact(args,book):
+def change_contact(args, book):
     name, old_phone, new_phone = args
     record = book.find(name)
-    if record:
-        record.edit_phone(old_phone, new_phone)
-        return "Contact updated."
-    else:
-        return "Contact not found."
+    record.edit_phone(old_phone, new_phone)
+    return "Contact updated."
     
 @input_error
-def get_phone(args,book):
+def get_phone(args, book):
     name = args[0]
     record = book.find(name)
-    if record:
-        return  "; ".join(phone.value for phone in record.phones)
-    else:
-        return "Contact not found."
+    return "; ".join(phone.value for phone in record.phones)
     
 @input_error
 def show_all_contacts(book):
@@ -53,33 +49,27 @@ def show_all_contacts(book):
         return "Address book is empty."
     
 @input_error
-def add_birthday(args,book):
+def add_birthday(args, book):
     name, birthday = args
     record = book.find(name)
-    if record:
-        record.add_birthday(birthday)
-        return "Birthday added."
-    else:
-        return "Contact not found."
+    record.add_birthday(birthday)
+    return "Birthday added."
 
-def show_birthday(args,book):
+@input_error
+def show_birthday(args, book):
     name = args[0]
     record = book.find(name)
 
-    if record and record.birthday:
+    if record.birthday:
         return record.birthday.value
-    elif record:
-        return "Birthday not set."
-    else:
-        return "Contact not found."
+    return "Birthday not set."
 
+@input_error
 def get_birthdays(book):
     birthdays = book.get_upcoming_birthdays()
-    if birthdays:
-        return "\n".join(birthdays)
-    else:
-        return "No upcoming birthdays."
-@input_error
+    return "\n".join(birthdays) if birthdays else "No upcoming birthdays."
+
+
 def main():
     book = AddressBook()
 
