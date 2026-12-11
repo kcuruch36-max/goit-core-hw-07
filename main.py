@@ -5,8 +5,12 @@ def input_error(func):
             return func(*args, **kwargs)
         except AttributeError:
             return "Contact not found."
-        except (ValueError, IndexError, KeyError) as e:
-            return str(e)
+        except ValueError:
+            return "Invalid input. Please check the entered data."
+        except IndexError:
+          return "Not enough arguments. Please provide all required information."
+        except KeyError:
+          return "Contact not found."
     return wrapper
 
 def parse_input(user_input):

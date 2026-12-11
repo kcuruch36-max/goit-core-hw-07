@@ -1,5 +1,5 @@
 from collections import UserDict
-from datetime import datetime
+from datetime import datetime, timedelta
 
 class Field:
     def __init__(self, value):
@@ -84,19 +84,28 @@ class AddressBook(UserDict):
         upcoming_birthdays = []
 
         for record in self.data.values():
-            if record.birthday:
-                birthday= datetime.strptime(record.birthday.value, "%d.%m.%Y").date()
-                birthday= birthday.replace(year=today.year)
+           if record.birthday:
+               birthday = datetime.strptime(
+                record.birthday.value, "%d.%m.%Y"
+            ).date()
 
-                if birthday < today:
-                    birthday = birthday.replace(year=today.year + 1)
+               birthday = birthday.replace(year=today.year)
 
-                days_until_birthday = (birthday - today).days
+               if birthday < today:
+                birthday = birthday.replace(year=today.year + 1)
 
-                if days_until_birthday <= 7:
-                    upcoming_birthdays.append(
-                             f"{record.name.value} : {birthday.strftime('%d.%m.%Y')}"
-                             )
+            # перенесення дати на понеділок, якщо вона випадає на вихідні
+               if birthday.weekday() == 5:  # Saturday
+                birthday += timedelta(days=2)
+               elif birthday.weekday() == 6:  # Sunday
+                birthday += timedelta(days=1)
+
+               days_until_birthday = (birthday - today).days
+
+               if 0 <= days_until_birthday <= 7:
+                upcoming_birthdays.append(
+                    f"{record.name.value}: {birthday.strftime('%d.%m.%Y')}"
+                )
 
         return upcoming_birthdays
 
